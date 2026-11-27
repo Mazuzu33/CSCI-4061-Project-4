@@ -1,0 +1,190 @@
+# SPDX-FileCopyrightText: 2026 John Kolb <jhkolb@umn.edu>
+# SPDX-License-Identifier: GPL-3.0-or-later
+import dataclasses
+import math
+import sys
+import threading
+from concurrent import futures
+
+import federated_pb2
+import federated_pb2_grpc
+import fl_data
+import fl_model
+import grpc
+
+# Number of threads in the coordinator's gRPC server thread pool
+SERVER_THREADS = 4
+# Maximum time to wait for a worker to reply to a Train request, in seconds
+TRAIN_TIMEOUT_SEC = 2.0
+# Maximum time to wait for a worker to reply to a Ping request, in seconds
+PING_TIMEOUT_SEC = 1.0
+# Maximum time to wait for a worker to reply to a Shutdown request, in seconds
+SHUTDOWN_TIMEOUT_SEC = 1.0
+
+
+# Everything the coordinator knows about one worker
+@dataclasses.dataclass
+class WorkerInfo:
+    worker_id: int
+    # IDs of the data shards this worker holds, in ascending order
+    shard_ids: list[int]
+    # Used to send requests to this worker
+    channel: grpc.Channel
+    stub: federated_pb2_grpc.WorkerStub
+    # False if we believe this worker has failed (used in Part 2 only)
+    is_live: bool = True
+
+
+class CoordinatorServicer(federated_pb2_grpc.CoordinatorServicer):
+    def __init__(self) -> None:
+        # Maps worker ID to WorkerInfo for each registered worker
+        self.workers: dict[int, WorkerInfo] = {}
+        # TODO Part 1, Task 4: Add any state needed to protect 'self.workers'
+        # and to wait for workers to register
+
+    # Record the existence of a new worker
+    def Register(
+        self, request: federated_pb2.RegisterRequest, context: grpc.ServicerContext
+    ) -> federated_pb2.RegisterReply:
+        # TODO Part 1, Task 4: Complete this method
+        # Create a channel and stub for sending requests to the new worker, and
+        # add a WorkerInfo object to 'self.workers'. Remember that this method
+        # may be called by several server threads at the same time.
+        return federated_pb2.RegisterReply()
+
+    # Block until at least 'num_workers' workers have registered
+    # Returns a list of WorkerInfo objects in ascending order of worker ID
+    def wait_for_workers(self, num_workers: int) -> list[WorkerInfo]:
+        # TODO Part 1, Task 4: Complete this method
+        # Do not use a loop that repeatedly checks the number of workers
+        # without blocking (busy waiting)
+        return []
+
+
+# Decide which worker will train on each data shard in one round
+# holders: Maps each worker's ID to the list of shard IDs that worker holds
+# live_ids: IDs of the workers that are currently live
+# Returns a tuple (assignment, unavailable)
+#   assignment: Maps the ID of each live worker to the list of shard IDs it
+#       should train on (possibly empty), in ascending order
+#   unavailable: List of the IDs of shards with no live holder, in ascending
+#       order
+def choose_owners(
+    holders: dict[int, list[int]], live_ids: set[int]
+) -> tuple[dict[int, list[int]], list[int]]:
+    # TODO Part 1, Task 5: Complete this function
+    # Consider each shard in ascending order of shard ID. Assign the shard to
+    # the worker holding it that has been assigned the fewest shards so far. If
+    # there is a tie, choose the worker with the lowest ID.
+
+    # TODO Part 2, Task 3: Extend this function
+    # A shard may only be assigned to a live worker. Shards with no live holder
+    # are unavailable.
+    return {}, []
+
+
+# Check if any workers believed to have failed are reachable again
+# round_num: The current round of training
+# workers: All registered workers, in ascending order of worker ID
+def ping_down_workers(round_num: int, workers: list[WorkerInfo]) -> None:
+    # TODO Part 2, Task 5: Complete this function
+    # 1. Send a Ping request to every worker that is not live. Start all of
+    #    the requests before waiting for any of their results, and use a
+    #    timeout of PING_TIMEOUT_SEC.
+    # 2. Collect results in ascending order of worker ID. If a worker replies,
+    #    mark it as live and print a message of the form:
+    #      Round 4: Worker 2 is back up
+    pass
+
+
+# Run one round of federated learning
+# round_num: The current round of training
+# workers: All registered workers, in ascending order of worker ID
+# weights: The current model
+# test_set: Samples used to evaluate the new model
+# Returns the model to use in the next round
+def run_round(
+    round_num: int,
+    workers: list[WorkerInfo],
+    weights: list[float],
+    test_set: list[fl_data.Sample],
+) -> list[float]:
+    # TODO Part 1, Task 6: Complete this function
+    # 1. Call choose_owners() and print a message of the form:
+    #      Round 1: Assignment {1: [0, 3], 2: [2, 5], 3: [4, 6], 4: [1, 7]}
+    # 2. Send a Train request to every worker assigned at least one shard.
+    #    Start all of the requests before waiting for any of their results.
+    # 3. Collect results in ascending order of worker ID
+    # 4. Combine the workers' models using fl_model.federated_average()
+    # 5. Evaluate the new model using fl_model.evaluate() and print a message
+    #    of the form:
+    #      Round 1: 4 updates, accuracy 0.7367, loss 1.140
+    # 6. Return the new model
+
+    # TODO Part 2, Task 1: Extend this function
+    # Use a timeout of TRAIN_TIMEOUT_SEC for each Train request and handle
+    # requests that fail:
+    #   - If the request timed out (DEADLINE_EXCEEDED), print a message of the
+    #     form:
+    #       Round 3: Worker 3 timed out
+    #   - If it failed for any other reason, mark the worker as not live and
+    #     print a message of the form:
+    #       Round 3: Worker 2 is down
+
+    # TODO Part 2, Task 2: Extend this function
+    # If fewer than a quorum of updates were received, print a message of the
+    # form:
+    #   Round 3: Skipped, received 1 of the 2 updates required
+    # and return the original model
+
+    # TODO Part 2, Task 3: Extend this function
+    # Only live workers may be assigned shards. If any shards are unavailable,
+    # print a message of the following form after the "Assignment" message:
+    #   Round 5: Shards [2, 3] are unavailable
+    return weights
+
+
+# Tell every worker to exit
+# workers: All registered workers, in ascending order of worker ID
+def shutdown_workers(workers: list[WorkerInfo]) -> None:
+    # TODO Part 1, Task 4: Complete this function
+    # Send a Shutdown request to each worker, then close its channel
+
+    # TODO Part 2, Task 1: Extend this function
+    # Send a Shutdown request to every worker, even those that are not live,
+    # using a timeout of SHUTDOWN_TIMEOUT_SEC. Ignore any errors.
+    pass
+
+
+if __name__ == "__main__":
+    if len(sys.argv) != 4:
+        print(f"Usage: python3 {sys.argv[0]} <port> <num_workers> <num_rounds>")
+        sys.exit(1)
+    port = int(sys.argv[1])
+    num_workers = int(sys.argv[2])
+    num_rounds = int(sys.argv[3])
+
+    # TODO Part 1, Task 4: Start the coordinator and wait for workers
+    # 1. Create a gRPC server with a thread pool of SERVER_THREADS threads,
+    #    add a CoordinatorServicer to it, and start it listening on localhost
+    #    at the given port
+    # 2. Print a message of the form:
+    #      Coordinator started, waiting for 4 workers
+    # 3. Wait for 'num_workers' workers to register
+    # 4. For each worker, in ascending order of worker ID, print a message of
+    #    the form:
+    #      Worker 1 registered with shards [0, 1, 2, 3]
+
+    # TODO Part 1, Task 6: Run 'num_rounds' rounds of training
+    # Start from the model returned by fl_model.init_weights()
+    # Use fl_data.load_test_set() to load the test data for evaluation
+    # Rounds are numbered starting from 1.
+
+    # TODO Part 2, Task 5: Call ping_down_workers() at the start of each round
+
+    # TODO Part 1, Task 4: Shut down
+    # 1. Shut down all workers
+    # 2. Stop the coordinator's server, allowing a grace period of 1 second,
+    #    and wait until it has fully stopped
+    # 3. Print the message:
+    #      Coordinator shutting down

@@ -1,0 +1,2 @@
+Worker 2 started
+Worker 2 shutting down

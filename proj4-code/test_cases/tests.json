@@ -1,0 +1,1068 @@
+{
+    "name": "Project 4",
+    "timeout": 20,
+    "tests": [
+        {
+            "name": "Part 1, Task 1: Worker Startup and Shutdown",
+            "type": "sequence",
+            "description": "Starts one worker, then sends it two Ping requests and a Shutdown request. Checks that each request succeeds and that the worker then exits.",
+            "points": 1,
+            "tests": [
+                {
+                    "name": "Worker 1",
+                    "description": "Worker 1, holding shards 0,1",
+                    "command": "bash -c 'exec python3 worker.py 1 $PORT1 $PORT0 --shards 0,1'",
+                    "output_file": "test_cases/output/worker_lifecycle_worker_1.txt"
+                },
+                {
+                    "name": "Test Driver",
+                    "description": "Test program that sends requests to the worker (mode 'lifecycle')",
+                    "command": "bash -c 'exec python3 worker_driver.py $PORT0 $PORT1 lifecycle'",
+                    "output_file": "test_cases/output/worker_lifecycle_test_driver.txt"
+                }
+            ],
+            "steps": [
+                [
+                    {
+                        "target": "Worker 1",
+                        "type": "start"
+                    }
+                ],
+                [
+                    {
+                        "target": "Test Driver",
+                        "type": "run"
+                    }
+                ],
+                [
+                    {
+                        "target": "Worker 1",
+                        "type": "finish"
+                    }
+                ]
+            ]
+        },
+        {
+            "name": "Part 1, Task 2: Worker Training",
+            "type": "sequence",
+            "description": "Starts one worker, then sends it Train requests. Checks the contents of each reply, and that a request naming a shard the worker does not hold is rejected with the status INVALID_ARGUMENT.",
+            "points": 1,
+            "tests": [
+                {
+                    "name": "Worker 1",
+                    "description": "Worker 1, holding shards 0,1",
+                    "command": "bash -c 'exec python3 worker.py 1 $PORT1 $PORT0 --shards 0,1'",
+                    "output_file": "test_cases/output/worker_train_worker_1.txt"
+                },
+                {
+                    "name": "Test Driver",
+                    "description": "Test program that sends requests to the worker (mode 'train')",
+                    "command": "bash -c 'exec python3 worker_driver.py $PORT0 $PORT1 train'",
+                    "output_file": "test_cases/output/worker_train_test_driver.txt"
+                }
+            ],
+            "steps": [
+                [
+                    {
+                        "target": "Worker 1",
+                        "type": "start"
+                    }
+                ],
+                [
+                    {
+                        "target": "Test Driver",
+                        "type": "run"
+                    }
+                ],
+                [
+                    {
+                        "target": "Worker 1",
+                        "type": "finish"
+                    }
+                ]
+            ]
+        },
+        {
+            "name": "Part 1, Task 3: Worker Registration",
+            "type": "sequence",
+            "description": "Starts one worker and checks that it sends a correct Register request to the coordinator, even though the coordinator starts after the worker does.",
+            "points": 1,
+            "tests": [
+                {
+                    "name": "Worker 1",
+                    "description": "Worker 1, holding shards 0,1",
+                    "command": "bash -c 'exec python3 worker.py 1 $PORT1 $PORT0 --shards 0,1'",
+                    "output_file": "test_cases/output/worker_register_worker_1.txt"
+                },
+                {
+                    "name": "Test Driver",
+                    "description": "Test program that sends requests to the worker (mode 'register')",
+                    "command": "bash -c 'exec python3 worker_driver.py $PORT0 $PORT1 register'",
+                    "output_file": "test_cases/output/worker_register_test_driver.txt"
+                }
+            ],
+            "steps": [
+                [
+                    {
+                        "target": "Worker 1",
+                        "type": "start"
+                    }
+                ],
+                [
+                    {
+                        "target": "Test Driver",
+                        "type": "run"
+                    }
+                ],
+                [
+                    {
+                        "target": "Worker 1",
+                        "type": "finish"
+                    }
+                ]
+            ]
+        },
+        {
+            "name": "Part 1, Task 4: Coordinator Registration and Shutdown",
+            "type": "sequence",
+            "description": "Starts four workers and a coordinator that runs zero rounds of training. Checks that the coordinator waits for all four workers to register, reports them in order of worker ID, and then shuts every worker down.",
+            "points": 2,
+            "tests": [
+                {
+                    "name": "Worker 1",
+                    "description": "Worker 1, holding shards 0,1,2,3",
+                    "command": "bash -c 'exec python3 worker.py 1 $PORT1 $PORT0 --shards 0,1,2,3'",
+                    "output_file": "test_cases/output/coordinator_register_worker_1.txt"
+                },
+                {
+                    "name": "Worker 2",
+                    "description": "Worker 2, holding shards 2,3,4,5",
+                    "command": "bash -c 'exec python3 worker.py 2 $PORT2 $PORT0 --shards 2,3,4,5'",
+                    "output_file": "test_cases/output/coordinator_register_worker_2.txt"
+                },
+                {
+                    "name": "Worker 3",
+                    "description": "Worker 3, holding shards 4,5,6,7",
+                    "command": "bash -c 'exec python3 worker.py 3 $PORT3 $PORT0 --shards 4,5,6,7'",
+                    "output_file": "test_cases/output/coordinator_register_worker_3.txt"
+                },
+                {
+                    "name": "Worker 4",
+                    "description": "Worker 4, holding shards 0,1,6,7",
+                    "command": "bash -c 'exec python3 worker.py 4 $PORT4 $PORT0 --shards 0,1,6,7'",
+                    "output_file": "test_cases/output/coordinator_register_worker_4.txt"
+                },
+                {
+                    "name": "Coordinator",
+                    "description": "Coordinator expecting 4 workers and running 0 rounds",
+                    "command": "bash -c 'exec python3 coordinator.py $PORT0 4 0'",
+                    "output_file": "test_cases/output/coordinator_register_coordinator.txt"
+                }
+            ],
+            "steps": [
+                [
+                    {
+                        "target": "Worker 1",
+                        "type": "start"
+                    },
+                    {
+                        "target": "Worker 2",
+                        "type": "start"
+                    },
+                    {
+                        "target": "Worker 3",
+                        "type": "start"
+                    },
+                    {
+                        "target": "Worker 4",
+                        "type": "start"
+                    }
+                ],
+                [
+                    {
+                        "target": "Coordinator",
+                        "type": "run"
+                    }
+                ],
+                [
+                    {
+                        "target": "Worker 1",
+                        "type": "finish"
+                    },
+                    {
+                        "target": "Worker 2",
+                        "type": "finish"
+                    },
+                    {
+                        "target": "Worker 3",
+                        "type": "finish"
+                    },
+                    {
+                        "target": "Worker 4",
+                        "type": "finish"
+                    }
+                ]
+            ]
+        },
+        {
+            "name": "Part 1, Task 5: Shard Assignment",
+            "description": "Calls choose_owners() directly on several sets of live workers. No workers or coordinator are started.",
+            "command": "bash -c 'exec python3 owners_check.py part1'",
+            "output_file": "test_cases/output/owners_part1_shard_assignment.txt",
+            "points": 2
+        },
+        {
+            "name": "Part 1, Task 6: One Round of Training",
+            "type": "sequence",
+            "description": "Starts two workers and a coordinator that runs a single round of training.",
+            "points": 4,
+            "tests": [
+                {
+                    "name": "Worker 1",
+                    "description": "Worker 1, holding shards 0,1,2,3,4,5,6,7",
+                    "command": "bash -c 'exec python3 worker.py 1 $PORT1 $PORT0 --shards 0,1,2,3,4,5,6,7'",
+                    "output_file": "test_cases/output/one_round_worker_1.txt"
+                },
+                {
+                    "name": "Worker 2",
+                    "description": "Worker 2, holding shards 0,1,2,3,4,5,6,7",
+                    "command": "bash -c 'exec python3 worker.py 2 $PORT2 $PORT0 --shards 0,1,2,3,4,5,6,7'",
+                    "output_file": "test_cases/output/one_round_worker_2.txt"
+                },
+                {
+                    "name": "Coordinator",
+                    "description": "Coordinator expecting 2 workers and running 1 rounds",
+                    "command": "bash -c 'exec python3 coordinator.py $PORT0 2 1'",
+                    "output_file": "test_cases/output/one_round_coordinator.txt"
+                }
+            ],
+            "steps": [
+                [
+                    {
+                        "target": "Worker 1",
+                        "type": "start"
+                    },
+                    {
+                        "target": "Worker 2",
+                        "type": "start"
+                    }
+                ],
+                [
+                    {
+                        "target": "Coordinator",
+                        "type": "run"
+                    }
+                ],
+                [
+                    {
+                        "target": "Worker 1",
+                        "type": "finish"
+                    },
+                    {
+                        "target": "Worker 2",
+                        "type": "finish"
+                    }
+                ]
+            ]
+        },
+        {
+            "name": "Part 1, Task 6: Federated Learning with Two Workers",
+            "type": "sequence",
+            "description": "Starts two workers and a coordinator that runs five rounds of training.",
+            "points": 2,
+            "tests": [
+                {
+                    "name": "Worker 1",
+                    "description": "Worker 1, holding shards 0,1,2,3,4,5,6,7",
+                    "command": "bash -c 'exec python3 worker.py 1 $PORT1 $PORT0 --shards 0,1,2,3,4,5,6,7'",
+                    "output_file": "test_cases/output/two_workers_worker_1.txt"
+                },
+                {
+                    "name": "Worker 2",
+                    "description": "Worker 2, holding shards 0,1,2,3,4,5,6,7",
+                    "command": "bash -c 'exec python3 worker.py 2 $PORT2 $PORT0 --shards 0,1,2,3,4,5,6,7'",
+                    "output_file": "test_cases/output/two_workers_worker_2.txt"
+                },
+                {
+                    "name": "Coordinator",
+                    "description": "Coordinator expecting 2 workers and running 5 rounds",
+                    "command": "bash -c 'exec python3 coordinator.py $PORT0 2 5'",
+                    "output_file": "test_cases/output/two_workers_coordinator.txt"
+                }
+            ],
+            "steps": [
+                [
+                    {
+                        "target": "Worker 1",
+                        "type": "start"
+                    },
+                    {
+                        "target": "Worker 2",
+                        "type": "start"
+                    }
+                ],
+                [
+                    {
+                        "target": "Coordinator",
+                        "type": "run"
+                    }
+                ],
+                [
+                    {
+                        "target": "Worker 1",
+                        "type": "finish"
+                    },
+                    {
+                        "target": "Worker 2",
+                        "type": "finish"
+                    }
+                ]
+            ]
+        },
+        {
+            "name": "Part 1, Task 6: Federated Learning with Four Workers",
+            "type": "sequence",
+            "description": "Starts four workers and a coordinator that runs eight rounds of training.",
+            "points": 2,
+            "tests": [
+                {
+                    "name": "Worker 1",
+                    "description": "Worker 1, holding shards 0,1,2,3",
+                    "command": "bash -c 'exec python3 worker.py 1 $PORT1 $PORT0 --shards 0,1,2,3'",
+                    "output_file": "test_cases/output/four_workers_worker_1.txt"
+                },
+                {
+                    "name": "Worker 2",
+                    "description": "Worker 2, holding shards 2,3,4,5",
+                    "command": "bash -c 'exec python3 worker.py 2 $PORT2 $PORT0 --shards 2,3,4,5'",
+                    "output_file": "test_cases/output/four_workers_worker_2.txt"
+                },
+                {
+                    "name": "Worker 3",
+                    "description": "Worker 3, holding shards 4,5,6,7",
+                    "command": "bash -c 'exec python3 worker.py 3 $PORT3 $PORT0 --shards 4,5,6,7'",
+                    "output_file": "test_cases/output/four_workers_worker_3.txt"
+                },
+                {
+                    "name": "Worker 4",
+                    "description": "Worker 4, holding shards 0,1,6,7",
+                    "command": "bash -c 'exec python3 worker.py 4 $PORT4 $PORT0 --shards 0,1,6,7'",
+                    "output_file": "test_cases/output/four_workers_worker_4.txt"
+                },
+                {
+                    "name": "Coordinator",
+                    "description": "Coordinator expecting 4 workers and running 8 rounds",
+                    "command": "bash -c 'exec python3 coordinator.py $PORT0 4 8'",
+                    "output_file": "test_cases/output/four_workers_coordinator.txt"
+                }
+            ],
+            "steps": [
+                [
+                    {
+                        "target": "Worker 1",
+                        "type": "start"
+                    },
+                    {
+                        "target": "Worker 2",
+                        "type": "start"
+                    },
+                    {
+                        "target": "Worker 3",
+                        "type": "start"
+                    },
+                    {
+                        "target": "Worker 4",
+                        "type": "start"
+                    }
+                ],
+                [
+                    {
+                        "target": "Coordinator",
+                        "type": "run"
+                    }
+                ],
+                [
+                    {
+                        "target": "Worker 1",
+                        "type": "finish"
+                    },
+                    {
+                        "target": "Worker 2",
+                        "type": "finish"
+                    },
+                    {
+                        "target": "Worker 3",
+                        "type": "finish"
+                    },
+                    {
+                        "target": "Worker 4",
+                        "type": "finish"
+                    }
+                ]
+            ]
+        },
+        {
+            "name": "Part 2, Task 1: Coordinator Tolerates a Slow Worker",
+            "type": "sequence",
+            "description": "Runs five rounds of training in which worker 3 is slow in round 3. Checks that the coordinator gives up on worker 3 after its deadline passes, completes the round without it, and uses it again in later rounds.",
+            "points": 2,
+            "tests": [
+                {
+                    "name": "Worker 1",
+                    "description": "Worker 1, holding shards 0,1,2,3",
+                    "command": "bash -c 'exec python3 worker.py 1 $PORT1 $PORT0 --shards 0,1,2,3'",
+                    "output_file": "test_cases/output/slow_coordinator_worker_1.txt"
+                },
+                {
+                    "name": "Worker 2",
+                    "description": "Worker 2, holding shards 2,3,4,5",
+                    "command": "bash -c 'exec python3 worker.py 2 $PORT2 $PORT0 --shards 2,3,4,5'",
+                    "output_file": "test_cases/output/slow_coordinator_worker_2.txt"
+                },
+                {
+                    "name": "Worker 3",
+                    "description": "Worker 3, holding shards 4,5,6,7, with fault injection flags '--slow-at 3'. This worker's output is not checked.",
+                    "command": "bash -c 'exec python3 worker.py 3 $PORT3 $PORT0 --shards 4,5,6,7 --slow-at 3 > /dev/null 2>&1'",
+                    "output_file": "test_cases/output/empty.txt"
+                },
+                {
+                    "name": "Worker 4",
+                    "description": "Worker 4, holding shards 0,1,6,7",
+                    "command": "bash -c 'exec python3 worker.py 4 $PORT4 $PORT0 --shards 0,1,6,7'",
+                    "output_file": "test_cases/output/slow_coordinator_worker_4.txt"
+                },
+                {
+                    "name": "Coordinator",
+                    "description": "Coordinator expecting 4 workers and running 5 rounds",
+                    "command": "bash -c 'exec python3 coordinator.py $PORT0 4 5'",
+                    "output_file": "test_cases/output/slow_coordinator_coordinator.txt"
+                }
+            ],
+            "steps": [
+                [
+                    {
+                        "target": "Worker 1",
+                        "type": "start"
+                    },
+                    {
+                        "target": "Worker 2",
+                        "type": "start"
+                    },
+                    {
+                        "target": "Worker 3",
+                        "type": "start"
+                    },
+                    {
+                        "target": "Worker 4",
+                        "type": "start"
+                    }
+                ],
+                [
+                    {
+                        "target": "Coordinator",
+                        "type": "run"
+                    }
+                ],
+                [
+                    {
+                        "target": "Worker 1",
+                        "type": "finish"
+                    },
+                    {
+                        "target": "Worker 2",
+                        "type": "finish"
+                    },
+                    {
+                        "target": "Worker 3",
+                        "type": "finish"
+                    },
+                    {
+                        "target": "Worker 4",
+                        "type": "finish"
+                    }
+                ]
+            ]
+        },
+        {
+            "name": "Part 2, Task 1: Coordinator Tolerates an Unreachable Worker",
+            "type": "sequence",
+            "description": "Runs five rounds of training in which worker 2 becomes unreachable in the final round. Checks that the coordinator completes the round without it and still shuts down cleanly.",
+            "points": 2,
+            "tests": [
+                {
+                    "name": "Worker 1",
+                    "description": "Worker 1, holding shards 0,1,2,3",
+                    "command": "bash -c 'exec python3 worker.py 1 $PORT1 $PORT0 --shards 0,1,2,3'",
+                    "output_file": "test_cases/output/down_last_round_worker_1.txt"
+                },
+                {
+                    "name": "Worker 2",
+                    "description": "Worker 2, holding shards 2,3,4,5, with fault injection flags '--down 5-'",
+                    "command": "bash -c 'exec python3 worker.py 2 $PORT2 $PORT0 --shards 2,3,4,5 --down 5-'",
+                    "output_file": "test_cases/output/down_last_round_worker_2.txt"
+                },
+                {
+                    "name": "Worker 3",
+                    "description": "Worker 3, holding shards 4,5,6,7",
+                    "command": "bash -c 'exec python3 worker.py 3 $PORT3 $PORT0 --shards 4,5,6,7'",
+                    "output_file": "test_cases/output/down_last_round_worker_3.txt"
+                },
+                {
+                    "name": "Worker 4",
+                    "description": "Worker 4, holding shards 0,1,6,7",
+                    "command": "bash -c 'exec python3 worker.py 4 $PORT4 $PORT0 --shards 0,1,6,7'",
+                    "output_file": "test_cases/output/down_last_round_worker_4.txt"
+                },
+                {
+                    "name": "Coordinator",
+                    "description": "Coordinator expecting 4 workers and running 5 rounds",
+                    "command": "bash -c 'exec python3 coordinator.py $PORT0 4 5'",
+                    "output_file": "test_cases/output/down_last_round_coordinator.txt"
+                }
+            ],
+            "steps": [
+                [
+                    {
+                        "target": "Worker 1",
+                        "type": "start"
+                    },
+                    {
+                        "target": "Worker 2",
+                        "type": "start"
+                    },
+                    {
+                        "target": "Worker 3",
+                        "type": "start"
+                    },
+                    {
+                        "target": "Worker 4",
+                        "type": "start"
+                    }
+                ],
+                [
+                    {
+                        "target": "Coordinator",
+                        "type": "run"
+                    }
+                ],
+                [
+                    {
+                        "target": "Worker 1",
+                        "type": "finish"
+                    },
+                    {
+                        "target": "Worker 2",
+                        "type": "finish"
+                    },
+                    {
+                        "target": "Worker 3",
+                        "type": "finish"
+                    },
+                    {
+                        "target": "Worker 4",
+                        "type": "finish"
+                    }
+                ]
+            ]
+        },
+        {
+            "name": "Part 2, Task 2: Quorum",
+            "type": "sequence",
+            "description": "Runs five rounds of training in which three of four workers are slow in round 3. Checks that the coordinator skips that round, leaving the model unchanged, and resumes training in round 4.",
+            "points": 2,
+            "tests": [
+                {
+                    "name": "Worker 1",
+                    "description": "Worker 1, holding shards 0,1,2,3, with fault injection flags '--slow-at 3'. This worker's output is not checked.",
+                    "command": "bash -c 'exec python3 worker.py 1 $PORT1 $PORT0 --shards 0,1,2,3 --slow-at 3 > /dev/null 2>&1'",
+                    "output_file": "test_cases/output/empty.txt"
+                },
+                {
+                    "name": "Worker 2",
+                    "description": "Worker 2, holding shards 2,3,4,5, with fault injection flags '--slow-at 3'. This worker's output is not checked.",
+                    "command": "bash -c 'exec python3 worker.py 2 $PORT2 $PORT0 --shards 2,3,4,5 --slow-at 3 > /dev/null 2>&1'",
+                    "output_file": "test_cases/output/empty.txt"
+                },
+                {
+                    "name": "Worker 3",
+                    "description": "Worker 3, holding shards 4,5,6,7",
+                    "command": "bash -c 'exec python3 worker.py 3 $PORT3 $PORT0 --shards 4,5,6,7'",
+                    "output_file": "test_cases/output/quorum_worker_3.txt"
+                },
+                {
+                    "name": "Worker 4",
+                    "description": "Worker 4, holding shards 0,1,6,7, with fault injection flags '--slow-at 3'. This worker's output is not checked.",
+                    "command": "bash -c 'exec python3 worker.py 4 $PORT4 $PORT0 --shards 0,1,6,7 --slow-at 3 > /dev/null 2>&1'",
+                    "output_file": "test_cases/output/empty.txt"
+                },
+                {
+                    "name": "Coordinator",
+                    "description": "Coordinator expecting 4 workers and running 5 rounds",
+                    "command": "bash -c 'exec python3 coordinator.py $PORT0 4 5'",
+                    "output_file": "test_cases/output/quorum_coordinator.txt"
+                }
+            ],
+            "steps": [
+                [
+                    {
+                        "target": "Worker 1",
+                        "type": "start"
+                    },
+                    {
+                        "target": "Worker 2",
+                        "type": "start"
+                    },
+                    {
+                        "target": "Worker 3",
+                        "type": "start"
+                    },
+                    {
+                        "target": "Worker 4",
+                        "type": "start"
+                    }
+                ],
+                [
+                    {
+                        "target": "Coordinator",
+                        "type": "run"
+                    }
+                ],
+                [
+                    {
+                        "target": "Worker 1",
+                        "type": "finish"
+                    },
+                    {
+                        "target": "Worker 2",
+                        "type": "finish"
+                    },
+                    {
+                        "target": "Worker 3",
+                        "type": "finish"
+                    },
+                    {
+                        "target": "Worker 4",
+                        "type": "finish"
+                    }
+                ]
+            ]
+        },
+        {
+            "name": "Part 2, Task 3: Shard Assignment with Failed Workers",
+            "description": "Calls choose_owners() directly on several sets of workers, some of which are not live. No workers or coordinator are started.",
+            "command": "bash -c 'exec python3 owners_check.py part2'",
+            "output_file": "test_cases/output/owners_part2_shard_assignment.txt",
+            "points": 2
+        },
+        {
+            "name": "Part 2, Task 3: Shard Failover",
+            "type": "sequence",
+            "description": "Runs six rounds of training in which worker 2 becomes unreachable in round 3 and never returns. Checks that its shards are trained on by their other holders from round 4 onward.",
+            "points": 2,
+            "tests": [
+                {
+                    "name": "Worker 1",
+                    "description": "Worker 1, holding shards 0,1,2,3",
+                    "command": "bash -c 'exec python3 worker.py 1 $PORT1 $PORT0 --shards 0,1,2,3'",
+                    "output_file": "test_cases/output/failover_worker_1.txt"
+                },
+                {
+                    "name": "Worker 2",
+                    "description": "Worker 2, holding shards 2,3,4,5, with fault injection flags '--down 3-'. This worker's output is not checked.",
+                    "command": "bash -c 'exec python3 worker.py 2 $PORT2 $PORT0 --shards 2,3,4,5 --down 3- > /dev/null 2>&1'",
+                    "output_file": "test_cases/output/empty.txt"
+                },
+                {
+                    "name": "Worker 3",
+                    "description": "Worker 3, holding shards 4,5,6,7",
+                    "command": "bash -c 'exec python3 worker.py 3 $PORT3 $PORT0 --shards 4,5,6,7'",
+                    "output_file": "test_cases/output/failover_worker_3.txt"
+                },
+                {
+                    "name": "Worker 4",
+                    "description": "Worker 4, holding shards 0,1,6,7",
+                    "command": "bash -c 'exec python3 worker.py 4 $PORT4 $PORT0 --shards 0,1,6,7'",
+                    "output_file": "test_cases/output/failover_worker_4.txt"
+                },
+                {
+                    "name": "Coordinator",
+                    "description": "Coordinator expecting 4 workers and running 6 rounds",
+                    "command": "bash -c 'exec python3 coordinator.py $PORT0 4 6'",
+                    "output_file": "test_cases/output/failover_coordinator.txt"
+                }
+            ],
+            "steps": [
+                [
+                    {
+                        "target": "Worker 1",
+                        "type": "start"
+                    },
+                    {
+                        "target": "Worker 2",
+                        "type": "start"
+                    },
+                    {
+                        "target": "Worker 3",
+                        "type": "start"
+                    },
+                    {
+                        "target": "Worker 4",
+                        "type": "start"
+                    }
+                ],
+                [
+                    {
+                        "target": "Coordinator",
+                        "type": "run"
+                    }
+                ],
+                [
+                    {
+                        "target": "Worker 1",
+                        "type": "finish"
+                    },
+                    {
+                        "target": "Worker 2",
+                        "type": "finish"
+                    },
+                    {
+                        "target": "Worker 3",
+                        "type": "finish"
+                    },
+                    {
+                        "target": "Worker 4",
+                        "type": "finish"
+                    }
+                ]
+            ]
+        },
+        {
+            "name": "Part 2, Task 3: Unavailable Shards",
+            "type": "sequence",
+            "description": "Runs six rounds of training in which workers 1 and 2, the only holders of shards 2 and 3, become unreachable. Checks that training continues without those shards.",
+            "points": 2,
+            "tests": [
+                {
+                    "name": "Worker 1",
+                    "description": "Worker 1, holding shards 0,1,2,3, with fault injection flags '--down 2-'. This worker's output is not checked.",
+                    "command": "bash -c 'exec python3 worker.py 1 $PORT1 $PORT0 --shards 0,1,2,3 --down 2- > /dev/null 2>&1'",
+                    "output_file": "test_cases/output/empty.txt"
+                },
+                {
+                    "name": "Worker 2",
+                    "description": "Worker 2, holding shards 2,3,4,5, with fault injection flags '--down 3-'. This worker's output is not checked.",
+                    "command": "bash -c 'exec python3 worker.py 2 $PORT2 $PORT0 --shards 2,3,4,5 --down 3- > /dev/null 2>&1'",
+                    "output_file": "test_cases/output/empty.txt"
+                },
+                {
+                    "name": "Worker 3",
+                    "description": "Worker 3, holding shards 4,5,6,7",
+                    "command": "bash -c 'exec python3 worker.py 3 $PORT3 $PORT0 --shards 4,5,6,7'",
+                    "output_file": "test_cases/output/unavailable_worker_3.txt"
+                },
+                {
+                    "name": "Worker 4",
+                    "description": "Worker 4, holding shards 0,1,6,7",
+                    "command": "bash -c 'exec python3 worker.py 4 $PORT4 $PORT0 --shards 0,1,6,7'",
+                    "output_file": "test_cases/output/unavailable_worker_4.txt"
+                },
+                {
+                    "name": "Coordinator",
+                    "description": "Coordinator expecting 4 workers and running 6 rounds",
+                    "command": "bash -c 'exec python3 coordinator.py $PORT0 4 6'",
+                    "output_file": "test_cases/output/unavailable_coordinator.txt"
+                }
+            ],
+            "steps": [
+                [
+                    {
+                        "target": "Worker 1",
+                        "type": "start"
+                    },
+                    {
+                        "target": "Worker 2",
+                        "type": "start"
+                    },
+                    {
+                        "target": "Worker 3",
+                        "type": "start"
+                    },
+                    {
+                        "target": "Worker 4",
+                        "type": "start"
+                    }
+                ],
+                [
+                    {
+                        "target": "Coordinator",
+                        "type": "run"
+                    }
+                ],
+                [
+                    {
+                        "target": "Worker 1",
+                        "type": "finish"
+                    },
+                    {
+                        "target": "Worker 2",
+                        "type": "finish"
+                    },
+                    {
+                        "target": "Worker 3",
+                        "type": "finish"
+                    },
+                    {
+                        "target": "Worker 4",
+                        "type": "finish"
+                    }
+                ]
+            ]
+        },
+        {
+            "name": "Part 2, Task 4: Worker Discards Late Update",
+            "type": "sequence",
+            "description": "Runs five rounds of training in which worker 3 is slow in round 2. Checks that worker 3 trains on only one request at a time and discards the result of training that finished after the coordinator's deadline.",
+            "points": 2,
+            "tests": [
+                {
+                    "name": "Worker 1",
+                    "description": "Worker 1, holding shards 0,1,2,3",
+                    "command": "bash -c 'exec python3 worker.py 1 $PORT1 $PORT0 --shards 0,1,2,3'",
+                    "output_file": "test_cases/output/slow_worker_worker_1.txt"
+                },
+                {
+                    "name": "Worker 2",
+                    "description": "Worker 2, holding shards 2,3,4,5",
+                    "command": "bash -c 'exec python3 worker.py 2 $PORT2 $PORT0 --shards 2,3,4,5'",
+                    "output_file": "test_cases/output/slow_worker_worker_2.txt"
+                },
+                {
+                    "name": "Worker 3",
+                    "description": "Worker 3, holding shards 4,5,6,7, with fault injection flags '--slow-at 2'",
+                    "command": "bash -c 'exec python3 worker.py 3 $PORT3 $PORT0 --shards 4,5,6,7 --slow-at 2'",
+                    "output_file": "test_cases/output/slow_worker_worker_3.txt"
+                },
+                {
+                    "name": "Worker 4",
+                    "description": "Worker 4, holding shards 0,1,6,7",
+                    "command": "bash -c 'exec python3 worker.py 4 $PORT4 $PORT0 --shards 0,1,6,7'",
+                    "output_file": "test_cases/output/slow_worker_worker_4.txt"
+                },
+                {
+                    "name": "Coordinator",
+                    "description": "Coordinator expecting 4 workers and running 5 rounds",
+                    "command": "bash -c 'exec python3 coordinator.py $PORT0 4 5'",
+                    "output_file": "test_cases/output/slow_worker_coordinator.txt"
+                }
+            ],
+            "steps": [
+                [
+                    {
+                        "target": "Worker 1",
+                        "type": "start"
+                    },
+                    {
+                        "target": "Worker 2",
+                        "type": "start"
+                    },
+                    {
+                        "target": "Worker 3",
+                        "type": "start"
+                    },
+                    {
+                        "target": "Worker 4",
+                        "type": "start"
+                    }
+                ],
+                [
+                    {
+                        "target": "Coordinator",
+                        "type": "run"
+                    }
+                ],
+                [
+                    {
+                        "target": "Worker 1",
+                        "type": "finish"
+                    },
+                    {
+                        "target": "Worker 2",
+                        "type": "finish"
+                    },
+                    {
+                        "target": "Worker 3",
+                        "type": "finish"
+                    },
+                    {
+                        "target": "Worker 4",
+                        "type": "finish"
+                    }
+                ]
+            ]
+        },
+        {
+            "name": "Part 2, Task 5: Worker Rejoins",
+            "type": "sequence",
+            "description": "Runs eight rounds of training in which worker 2 is unreachable in rounds 3 through 5. Checks that the coordinator pings worker 2 at the start of each round while it is down and gives it shards again once it answers.",
+            "points": 2,
+            "tests": [
+                {
+                    "name": "Worker 1",
+                    "description": "Worker 1, holding shards 0,1,2,3",
+                    "command": "bash -c 'exec python3 worker.py 1 $PORT1 $PORT0 --shards 0,1,2,3'",
+                    "output_file": "test_cases/output/rejoin_worker_1.txt"
+                },
+                {
+                    "name": "Worker 2",
+                    "description": "Worker 2, holding shards 2,3,4,5, with fault injection flags '--down 3-6'",
+                    "command": "bash -c 'exec python3 worker.py 2 $PORT2 $PORT0 --shards 2,3,4,5 --down 3-6'",
+                    "output_file": "test_cases/output/rejoin_worker_2.txt"
+                },
+                {
+                    "name": "Worker 3",
+                    "description": "Worker 3, holding shards 4,5,6,7",
+                    "command": "bash -c 'exec python3 worker.py 3 $PORT3 $PORT0 --shards 4,5,6,7'",
+                    "output_file": "test_cases/output/rejoin_worker_3.txt"
+                },
+                {
+                    "name": "Worker 4",
+                    "description": "Worker 4, holding shards 0,1,6,7",
+                    "command": "bash -c 'exec python3 worker.py 4 $PORT4 $PORT0 --shards 0,1,6,7'",
+                    "output_file": "test_cases/output/rejoin_worker_4.txt"
+                },
+                {
+                    "name": "Coordinator",
+                    "description": "Coordinator expecting 4 workers and running 8 rounds",
+                    "command": "bash -c 'exec python3 coordinator.py $PORT0 4 8'",
+                    "output_file": "test_cases/output/rejoin_coordinator.txt"
+                }
+            ],
+            "steps": [
+                [
+                    {
+                        "target": "Worker 1",
+                        "type": "start"
+                    },
+                    {
+                        "target": "Worker 2",
+                        "type": "start"
+                    },
+                    {
+                        "target": "Worker 3",
+                        "type": "start"
+                    },
+                    {
+                        "target": "Worker 4",
+                        "type": "start"
+                    }
+                ],
+                [
+                    {
+                        "target": "Coordinator",
+                        "type": "run"
+                    }
+                ],
+                [
+                    {
+                        "target": "Worker 1",
+                        "type": "finish"
+                    },
+                    {
+                        "target": "Worker 2",
+                        "type": "finish"
+                    },
+                    {
+                        "target": "Worker 3",
+                        "type": "finish"
+                    },
+                    {
+                        "target": "Worker 4",
+                        "type": "finish"
+                    }
+                ]
+            ]
+        },
+        {
+            "name": "Part 2, Task 5: Several Failures",
+            "type": "sequence",
+            "description": "Runs ten rounds of training with overlapping failures: worker 1 is unreachable in rounds 2 through 5, worker 2 is unreachable in rounds 4 through 6, worker 3 is slow in round 5, and worker 4 is slow in round 8.",
+            "points": 2,
+            "tests": [
+                {
+                    "name": "Worker 1",
+                    "description": "Worker 1, holding shards 0,1,2,3, with fault injection flags '--down 2-6'",
+                    "command": "bash -c 'exec python3 worker.py 1 $PORT1 $PORT0 --shards 0,1,2,3 --down 2-6'",
+                    "output_file": "test_cases/output/combined_worker_1.txt"
+                },
+                {
+                    "name": "Worker 2",
+                    "description": "Worker 2, holding shards 2,3,4,5, with fault injection flags '--down 4-7'",
+                    "command": "bash -c 'exec python3 worker.py 2 $PORT2 $PORT0 --shards 2,3,4,5 --down 4-7'",
+                    "output_file": "test_cases/output/combined_worker_2.txt"
+                },
+                {
+                    "name": "Worker 3",
+                    "description": "Worker 3, holding shards 4,5,6,7, with fault injection flags '--slow-at 5'",
+                    "command": "bash -c 'exec python3 worker.py 3 $PORT3 $PORT0 --shards 4,5,6,7 --slow-at 5'",
+                    "output_file": "test_cases/output/combined_worker_3.txt"
+                },
+                {
+                    "name": "Worker 4",
+                    "description": "Worker 4, holding shards 0,1,6,7, with fault injection flags '--slow-at 8'",
+                    "command": "bash -c 'exec python3 worker.py 4 $PORT4 $PORT0 --shards 0,1,6,7 --slow-at 8'",
+                    "output_file": "test_cases/output/combined_worker_4.txt"
+                },
+                {
+                    "name": "Coordinator",
+                    "description": "Coordinator expecting 4 workers and running 10 rounds",
+                    "command": "bash -c 'exec python3 coordinator.py $PORT0 4 10'",
+                    "output_file": "test_cases/output/combined_coordinator.txt"
+                }
+            ],
+            "steps": [
+                [
+                    {
+                        "target": "Worker 1",
+                        "type": "start"
+                    },
+                    {
+                        "target": "Worker 2",
+                        "type": "start"
+                    },
+                    {
+                        "target": "Worker 3",
+                        "type": "start"
+                    },
+                    {
+                        "target": "Worker 4",
+                        "type": "start"
+                    }
+                ],
+                [
+                    {
+                        "target": "Coordinator",
+                        "type": "run"
+                    }
+                ],
+                [
+                    {
+                        "target": "Worker 1",
+                        "type": "finish"
+                    },
+                    {
+                        "target": "Worker 2",
+                        "type": "finish"
+                    },
+                    {
+                        "target": "Worker 3",
+                        "type": "finish"
+                    },
+                    {
+                        "target": "Worker 4",
+                        "type": "finish"
+                    }
+                ]
+            ]
+        }
+    ]
+}

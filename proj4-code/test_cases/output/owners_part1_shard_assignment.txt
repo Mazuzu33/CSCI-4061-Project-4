@@ -1,0 +1,25 @@
+Two workers that each hold every shard
+  Holders: {1: [0, 1, 2, 3], 2: [0, 1, 2, 3]}
+  Live workers: [1, 2]
+  Assignment: {1: [0, 2], 2: [1, 3]}
+  Unavailable shards: []
+Four workers, each shard held by two of them
+  Holders: {1: [0, 1, 2, 3], 2: [2, 3, 4, 5], 3: [4, 5, 6, 7], 4: [0, 1, 6, 7]}
+  Live workers: [1, 2, 3, 4]
+  Assignment: {1: [0, 3], 2: [2, 5], 3: [4, 6], 4: [1, 7]}
+  Unavailable shards: []
+Three workers holding different numbers of shards
+  Holders: {1: [0, 1, 2, 3, 4, 5], 2: [0, 1, 2, 6, 7], 3: [3, 4, 5, 6, 7]}
+  Live workers: [1, 2, 3]
+  Assignment: {1: [0, 2, 5], 2: [1, 6, 7], 3: [3, 4]}
+  Unavailable shards: []
+Worker IDs that do not start from 1
+  Holders: {7: [0, 1, 2], 3: [1, 2, 3], 5: [0, 3]}
+  Live workers: [3, 5, 7]
+  Assignment: {3: [1, 3], 5: [0], 7: [2]}
+  Unavailable shards: []
+One worker's shards are all held by less busy workers
+  Holders: {1: [0, 1], 2: [0, 1, 2, 3], 3: [2, 3]}
+  Live workers: [1, 2, 3]
+  Assignment: {1: [0], 2: [1, 3], 3: [2]}
+  Unavailable shards: []

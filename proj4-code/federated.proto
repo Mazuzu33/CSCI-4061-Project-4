@@ -1,0 +1,63 @@
+// SPDX-FileCopyrightText: 2026 John Kolb <jhkolb@umn.edu>
+// SPDX-License-Identifier: GPL-3.0-or-later
+syntax = "proto3";
+
+package federated;
+
+// Implemented by the coordinator and called by workers
+service Coordinator {
+    // Called once by each worker when it starts up to announce itself
+    rpc Register(RegisterRequest) returns (RegisterReply);
+}
+
+// Implemented by each worker and called by the coordinator
+service Worker {
+    // Train the model on some of the worker's data shards
+    rpc Train(TrainRequest) returns (TrainReply);
+
+    // Check if the worker is reachable
+    rpc Ping(PingRequest) returns (PingReply);
+
+    // Tell the worker to exit
+    rpc Shutdown(ShutdownRequest) returns (ShutdownReply);
+}
+
+message RegisterRequest {
+    // Unique ID of the worker
+    int32 worker_id = 1;
+    // Port on which the worker's gRPC server is listening
+    int32 port = 2;
+    // IDs of the data shards that this worker holds
+    repeated int32 shard_ids = 3;
+}
+
+message RegisterReply {}
+
+message TrainRequest {
+    // Current round of training. The first round is round 1.
+    int32 round = 1;
+    // The current model
+    repeated double weights = 2;
+    // IDs of the data shards the worker should train on in this round
+    repeated int32 shard_ids = 3;
+}
+
+message TrainReply {
+    // Round of training this reply is for
+    int32 round = 1;
+    // The model after training on the worker's data
+    repeated double weights = 2;
+    // Number of samples the worker trained on
+    int32 num_samples = 3;
+}
+
+message PingRequest {
+    // Current round of training
+    int32 round = 1;
+}
+
+message PingReply {}
+
+message ShutdownRequest {}
+
+message ShutdownReply {}
