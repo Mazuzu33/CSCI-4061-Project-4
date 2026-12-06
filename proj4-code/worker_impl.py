@@ -116,7 +116,8 @@ def run_worker(
     #      Worker 1 shutting down
     stop_event = threading.Event()
     server = grpc.server(
-        futures.ThreadPoolExecutor(max_workers=SERVER_THREADS), interceptors
+        futures.ThreadPoolExecutor(max_workers=SERVER_THREADS),
+        interceptors=interceptors,
     )
     federated_pb2_grpc.add_WorkerServicer_to_server(
         WorkerServicer(worker_id, shard_ids, stop_event), server
