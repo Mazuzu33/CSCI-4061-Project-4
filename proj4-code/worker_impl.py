@@ -16,10 +16,13 @@ SERVER_THREADS = 4
 class WorkerServicer(federated_pb2_grpc.WorkerServicer):
     # worker_id: This worker's unique ID
     # shard_ids: IDs of the data shards this worker holds
-    def __init__(self, worker_id: int, shard_ids: list[int]) -> None:
+    def __init__(
+        self, worker_id: int, shard_ids: list[int], stop_event: threading.Event
+    ) -> None:
         self.worker_id = worker_id
         self.shard_ids = shard_ids
         # TODO Part 1, Task 1: Add any state needed to shut this worker down
+        self.stop_event = stop_event
         # TODO Part 2, Task 4: Add any state needed to train one model at a time
 
     # Train the model on the requested data shards
@@ -105,7 +108,21 @@ def run_worker(
     #    still in progress, and wait until it has fully stopped
     # 7. Print a message of the form:
     #      Worker 1 shutting down
+    stop_event = threading.Event()
+    server = grpc.server(
+        futures.ThreadPoolExecutor(max_workers=SERVER_THREADS), interceptors
+    )
+    federated_pb2_grpc.add_WorkerServicer_to_server(
+        WorkerServicer(worker_id, shard_ids, stop_event), server
+    )
+    server.add_insecure_port(f"localhost:{port}")
+    server.start()
+    print(f"Worker {worker_id} started")
+    server.wait_for_termination(timeout=None)
+    stop_event.wait(timeout=None)
+    stopped = server.stop(grace=1)
+    stopped.wait()
+    print("Worker {worker_id} shutting down")
 
     # TODO Part 1, Task 3: Extend this function
     # Call register_with_coordinator() between steps 4 and 5 above
-    pass
