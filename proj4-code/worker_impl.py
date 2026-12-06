@@ -83,10 +83,20 @@ def register_with_coordinator(
     worker_id: int, port: int, coordinator_port: int, shard_ids: list[int]
 ) -> None:
     # TODO Part 1, Task 3: Complete this function
+
     # Send a Register request to the coordinator. The coordinator may not have
     # started yet, so the request must wait for the coordinator to become ready
     # rather than failing immediately.
-    pass
+    with grpc.insecure_channel(f"localhost:{coordinator_port}"):
+        stub = federated_pb2_grpc.CoordinatorStub
+        register_request = federated_pb2_grpc.RegisterRequest(
+            worker_id=worker_id, port=port, shard_ids=shard_ids
+        )
+        try:
+            stub.Register(register_request, wait_for_ready=True)
+        except federated_pb2_grpc.RpcError as e:
+            error_code = e.code()
+            print(f"Register request failed: {error_code}")
 
 
 # Run a worker until the coordinator tells it to shut down
@@ -126,6 +136,7 @@ def run_worker(
     server.start()
     print(f"Worker {worker_id} started")
     # server.wait_for_termination(timeout=None) i think we aren't supposed to have this bacause we use the stop_event.wait?
+    register_with_coordinator(worker_id, port, coordinator_port, shard_ids)
     stop_event.wait(timeout=None)
     stopped = server.stop(grace=1)
     stopped.wait()
