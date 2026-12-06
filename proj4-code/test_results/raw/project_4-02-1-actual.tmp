@@ -1,0 +1,12 @@
+Traceback (most recent call last):
+  File "/workspaces/csci4061-fa26/CSCI-4061-Project-4/proj4-code/worker.py", line 74, in <module>
+    worker_impl.run_worker(
+  File "/workspaces/csci4061-fa26/CSCI-4061-Project-4/proj4-code/worker_impl.py", line 136, in run_worker
+    server = grpc.server(
+  File "/usr/local/lib/python3.10/dist-packages/grpc/__init__.py", line 2231, in server
+    return _server.create_server(
+  File "/usr/local/lib/python3.10/dist-packages/grpc/_server.py", line 1510, in create_server
+    _validate_generic_rpc_handlers(generic_rpc_handlers)
+  File "/usr/local/lib/python3.10/dist-packages/grpc/_server.py", line 1388, in _validate_generic_rpc_handlers
+    raise AttributeError(error_msg)
+AttributeError: "<faults.FaultInterceptor object at 0x75be9a884e80>" must conform togrpc.GenericRpcHandler type but does not have "service" method!
