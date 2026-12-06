@@ -69,6 +69,8 @@ class WorkerServicer(federated_pb2_grpc.WorkerServicer):
         # server still needs to deliver this method's reply. Instead, notify
         # the thread running run_worker() that it is time to stop the server.
 
+        self.stop_event.set()
+
         return federated_pb2.ShutdownReply()
 
 
@@ -122,11 +124,11 @@ def run_worker(
     server.add_insecure_port(f"localhost:{port}")
     server.start()
     print(f"Worker {worker_id} started")
-    server.wait_for_termination(timeout=None)
+    # server.wait_for_termination(timeout=None) i think we aren't supposed to have this bacause we use the stop_event.wait?
     stop_event.wait(timeout=None)
     stopped = server.stop(grace=1)
     stopped.wait()
-    print("Worker {worker_id} shutting down")
+    print(f"Worker {worker_id} shutting down")
 
     # TODO Part 1, Task 3: Extend this function
     # Call register_with_coordinator() between steps 4 and 5 above
