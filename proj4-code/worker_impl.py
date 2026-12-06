@@ -40,13 +40,31 @@ class WorkerServicer(federated_pb2_grpc.WorkerServicer):
         # 5. Reply with the round number, the new model, and the number of
         #    samples used for training
 
+        for id in request.shard_ids:
+            if id not in self.shard_ids:
+                context.abort(
+                    grpc.StatusCode.INVALID_ARGUMENT,
+                    f"Shard of id {id} not found in model",
+                )
+
+        samples = fl_data.load_shards(request.shard_ids)
+        print(
+            f"Round {request.round}: Training on shards {samples} ({len(samples)} samples)"
+        )
+
+        trained_samples = fl_model.train(list(request.weights), samples)
+
         # TODO Part 2, Task 4: Extend this method
         # 1. Ensure only one thread at a time performs steps 2 through 4 above
         # 2. After training, check if the request is still active. If it is not,
         #    print a message of the form:
         #      Round 1: Deadline passed, discarding update
         #    and reply with an empty TrainReply
-        return federated_pb2.TrainReply()
+        return federated_pb2.TrainReply(
+            round=request.round,
+            weights=trained_samples,
+            num_samples=len(samples),
+        )
 
     # Let the coordinator know we are reachable
     def Ping(

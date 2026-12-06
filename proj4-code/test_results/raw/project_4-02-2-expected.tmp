@@ -1,0 +1,6 @@
+Train reply: round 1, 100 samples, 650 weights
+Model after round 1: accuracy 0.2300, loss 3.045
+Train reply: round 2, 200 samples, 650 weights
+Model after round 2: accuracy 0.4633, loss 1.972
+Train request for shard 7 failed with status INVALID_ARGUMENT
+Shutdown succeeded
