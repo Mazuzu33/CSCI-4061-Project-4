@@ -52,6 +52,9 @@ class WorkerServicer(federated_pb2_grpc.WorkerServicer):
         # TODO Part 1, Task 1: Complete this method
         # Print a message of the form:
         #   Round 1: Ping received
+
+        print(f"Round {request.round}: Ping received")
+
         return federated_pb2.PingReply()
 
     # Begin shutting down this worker
@@ -62,6 +65,7 @@ class WorkerServicer(federated_pb2_grpc.WorkerServicer):
         # You cannot stop the gRPC server from inside this method, because the
         # server still needs to deliver this method's reply. Instead, notify
         # the thread running run_worker() that it is time to stop the server.
+
         return federated_pb2.ShutdownReply()
 
 
