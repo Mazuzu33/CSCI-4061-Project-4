@@ -41,6 +41,7 @@ class CoordinatorServicer(federated_pb2_grpc.CoordinatorServicer):
         self.workers: dict[int, WorkerInfo] = {}
         # TODO Part 1, Task 4: Add any state needed to protect 'self.workers'
         # and to wait for workers to register
+        self.not_enough_workers = threading.Condition()
 
     # Record the existence of a new worker
     def Register(
@@ -50,6 +51,16 @@ class CoordinatorServicer(federated_pb2_grpc.CoordinatorServicer):
         # Create a channel and stub for sending requests to the new worker, and
         # add a WorkerInfo object to 'self.workers'. Remember that this method
         # may be called by several server threads at the same time.
+        # Create a channel and a worker stub
+        channel = grpc.insecure_channel(f"localhost:{request.port}")
+        stub = federated_pb2_grpc.WorkerStub(channel)
+        # Create a worker info object to store the worker's information
+        worker_info = WorkerInfo(request.worker_id, request.shard_ids, channel, stub)
+        # Acquire the lock, add the worker info object to the dictionary of workers, and notify the variable
+        with self.not_enough_workers:
+            self.workers[request.worker_id] = worker_info
+            self.not_enough_workers.notify()
+        # Return a register reply
         return federated_pb2.RegisterReply()
 
     # Block until at least 'num_workers' workers have registered
@@ -58,7 +69,14 @@ class CoordinatorServicer(federated_pb2_grpc.CoordinatorServicer):
         # TODO Part 1, Task 4: Complete this method
         # Do not use a loop that repeatedly checks the number of workers
         # without blocking (busy waiting)
-        return []
+        # Acquire the lock
+        with self.not_enough_workers:
+            # Wait if there are not enough workers yet
+            while len(self.workers) < num_workers:
+                self.not_enough_workers.wait()
+            # Create a sorted list of worker info objects by key
+            values = [self.workers[i] for i in sorted(self.workers)]
+        return values
 
 
 # Decide which worker will train on each data shard in one round
@@ -179,11 +197,12 @@ def run_round(
 def shutdown_workers(workers: list[WorkerInfo]) -> None:
     # TODO Part 1, Task 4: Complete this function
     # Send a Shutdown request to each worker, then close its channel
-
+    for worker_info in workers:
+        worker_info.stub.Shutdown(federated_pb2.ShutdownRequest())
+        worker_info.channel.close()
     # TODO Part 2, Task 1: Extend this function
     # Send a Shutdown request to every worker, even those that are not live,
     # using a timeout of SHUTDOWN_TIMEOUT_SEC. Ignore any errors.
-    pass
 
 
 if __name__ == "__main__":
@@ -204,6 +223,17 @@ if __name__ == "__main__":
     # 4. For each worker, in ascending order of worker ID, print a message of
     #    the form:
     #      Worker 1 registered with shards [0, 1, 2, 3]
+    server = grpc.server(futures.ThreadPoolExecutor(max_workers=SERVER_THREADS))
+    servicer = CoordinatorServicer()
+    federated_pb2_grpc.add_CoordinatorServicer_to_server(servicer, server)
+    server.add_insecure_port(f"localhost:{port}")
+    server.start()
+    print(f"Coordinator started, waiting for {num_workers} workers")
+    worker_infos = servicer.wait_for_workers(num_workers)
+    for worker_info in worker_infos:
+        print(
+            f"Worker {worker_info.worker_id} registered with shards {worker_info.shard_ids}"
+        )
 
     # TODO Part 1, Task 6: Run 'num_rounds' rounds of training
     # Start from the model returned by fl_model.init_weights()
@@ -218,3 +248,7 @@ if __name__ == "__main__":
     #    and wait until it has fully stopped
     # 3. Print the message:
     #      Coordinator shutting down
+    shutdown_workers(worker_infos)
+    stopped = server.stop(grace=1)
+    stopped.wait()
+    print("Coordinator shutting down")
