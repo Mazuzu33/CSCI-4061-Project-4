@@ -95,10 +95,40 @@ def choose_owners(
     # the worker holding it that has been assigned the fewest shards so far. If
     # there is a tie, choose the worker with the lowest ID.
 
+    all_shards = []
+
+    for worker_shards in holders.values():
+        for shard in worker_shards:
+            if shard not in all_shards:
+                all_shards.append(shard)
+
+    all_shards.sort()
+    sorted_live_ids = sorted(live_ids)
+    assignment = {}
+    unavailable = []
+
+    for id in sorted_live_ids:
+        assignment[id] = []
+
+    for shard in all_shards:
+        min_shards_assigned = -1
+        worker_assignment = -1
+        for id in sorted_live_ids:
+            if shard in holders[id] and (
+                min_shards_assigned > len(assignment[id]) or min_shards_assigned == -1
+            ):
+                min_shards_assigned = len(assignment[id])
+                worker_assignment = id
+
+        if worker_assignment == -1:
+            unavailable.append(shard)
+        else:
+            assignment[worker_assignment].append(shard)
+
     # TODO Part 2, Task 3: Extend this function
     # A shard may only be assigned to a live worker. Shards with no live holder
     # are unavailable.
-    return {}, []
+    return assignment, unavailable
 
 
 # Check if any workers believed to have failed are reachable again

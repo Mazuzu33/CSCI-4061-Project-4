@@ -44,7 +44,7 @@ class WorkerServicer(federated_pb2_grpc.WorkerServicer):
             if id not in self.shard_ids:
                 context.abort(
                     grpc.StatusCode.INVALID_ARGUMENT,
-                    f"Shard of id {id} not found in model",
+                    f"Train request for shard {id} failed with status INVALID_ARGUMENT",
                 )
 
         samples = fl_data.load_shards(request.shard_ids)
