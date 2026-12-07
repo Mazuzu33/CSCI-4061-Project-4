@@ -95,25 +95,35 @@ def choose_owners(
     # the worker holding it that has been assigned the fewest shards so far. If
     # there is a tie, choose the worker with the lowest ID.
 
+    # List containing all shards
     all_shards = []
 
+    # Gets all possible shards to train on
     for worker_shards in holders.values():
         for shard in worker_shards:
             if shard not in all_shards:
                 all_shards.append(shard)
 
+    # Sorts shards ids in ascending order
     all_shards.sort()
+    # Sorts worker ids in ascending order
     sorted_live_ids = sorted(live_ids)
+    # Dictionary storing worker ids mapped to their list of assigned shards
     assignment = {}
+    # List storing unavailable shards
     unavailable = []
 
+    # Gives each worker_id a blank list of shards to start
     for id in sorted_live_ids:
         assignment[id] = []
 
+    # For every shard
     for shard in all_shards:
         min_shards_assigned = -1
         worker_assignment = -1
+        # Checking worker ids in ascending order
         for id in sorted_live_ids:
+            # If the shard is contained by the worker and the it has lower shards assigned, then set the shard to be assigned to it
             if shard in holders[id] and (
                 min_shards_assigned > len(assignment[id]) or min_shards_assigned == -1
             ):
@@ -169,39 +179,50 @@ def run_round(
     #      Round 1: 4 updates, accuracy 0.7367, loss 1.140
     # 6. Return the new model
     # Maps worker ids to WorkerInfo objects
-    # worker_infos = {}
-    # # Maps worker ids to the list of shard ids it holds
-    # holders = {}
-    # live_ids = {}
-    # # Maps worker ids to Train calls
-    # train_calls = {}
-    # replies = {}
-    # updates = {}
-    # for worker in workers:
-    #     worker_infos[worker.worker_id] = worker
-    #     holders[worker.worker_id] = worker.shard_ids
-    #     live_ids.add(worker.worker_id)
-    # assignment, unavailable = choose_owners(holders, live_ids)
-    # print(f"Round 1: Assignment {assignment}")
-    # for worker_id, shards_assigned in assignment.items():
-    #     if len(shards_assigned) > 0:
-    #         request = federated_pb2.TrainRequest(round_num, weights, shards_assigned)
-    #         call = worker_infos[worker_id].stub.Train.future(request)
-    #     train_calls[worker_id] = call
-    # train_calls = dict(sorted(train_calls.items()))
-    # for worker_id, call in train_calls:
-    #     reply = call.result()
-    #     replies[worker_id] = reply
-    # for worker_id, reply in replies:
-    #     updates[worker_id] = (reply.weights, reply.num_samples)
-    # new_model = fl_model.federated_average(
-    #     updates,
-    # )
-    # accuracy, loss = fl_model.evaluate(new_model, test_set)
-    # print(
-    #     f"Round {round_num}: {len(updates)} updates, accuracy {accuracy}, loss {loss}"
-    # )
-    # return new_model
+    worker_infos = {}
+    # Maps worker ids to the list of shard ids it holds
+    holders = {}
+    # Holds live worker ids
+    live_ids = set()
+    # Maps worker ids to Train calls
+    train_calls = {}
+    # Maps worker ids to Train replies
+    replies = {}
+    # Map worker ids to their model updates
+    updates = {}
+    # Fill in worker_infos while constructing arguments for choose_owners and calling it
+    for worker in workers:
+        worker_infos[worker.worker_id] = worker
+        holders[worker.worker_id] = worker.shard_ids
+        live_ids.add(worker.worker_id)
+    assignment, unavailable = choose_owners(holders, live_ids)
+    # Send a train request to every worker that has at least one shard assigned and store that call
+    print(f"Round {round_num}: Assignment {assignment}")
+    for worker_id, shards_assigned in assignment.items():
+        if len(shards_assigned) > 0:
+            request = federated_pb2.TrainRequest(
+                round=round_num, weights=weights, shard_ids=shards_assigned
+            )
+            call = worker_infos[worker_id].stub.Train.future(request)
+        train_calls[worker_id] = call
+    # Get the reply to every call in ascending order of worker id
+    train_calls = dict(sorted(train_calls.items()))
+    for worker_id, call in train_calls.items():
+        reply = call.result()
+        replies[worker_id] = reply
+    # Store every update
+    for worker_id, reply in replies.items():
+        updates[worker_id] = (reply.weights, reply.num_samples)
+    # Combine the workers models
+    new_model = fl_model.federated_average(
+        updates,
+    )
+    # Evaluate the new model
+    accuracy, loss = fl_model.evaluate(new_model, test_set)
+    print(
+        f"Round {round_num}: {len(updates)} updates, accuracy {accuracy:.4f}, loss {loss:.3f}"
+    )
+    return new_model
 
     # TODO Part 2, Task 1: Extend this function
     # Use a timeout of TRAIN_TIMEOUT_SEC for each Train request and handle
@@ -223,7 +244,6 @@ def run_round(
     # Only live workers may be assigned shards. If any shards are unavailable,
     # print a message of the following form after the "Assignment" message:
     #   Round 5: Shards [2, 3] are unavailable
-    return weights
 
 
 # Tell every worker to exit
@@ -273,6 +293,12 @@ if __name__ == "__main__":
     # Start from the model returned by fl_model.init_weights()
     # Use fl_data.load_test_set() to load the test data for evaluation
     # Rounds are numbered starting from 1.
+    # Load initial model and test set
+    model = fl_model.init_weights()
+    test_set = fl_data.load_test_set()
+    # Run rounds
+    for i in range(num_rounds):
+        model = run_round(i + 1, worker_infos, model, test_set)
 
     # TODO Part 2, Task 5: Call ping_down_workers() at the start of each round
 
