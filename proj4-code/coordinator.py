@@ -138,6 +138,40 @@ def run_round(
     #    of the form:
     #      Round 1: 4 updates, accuracy 0.7367, loss 1.140
     # 6. Return the new model
+    # Maps worker ids to WorkerInfo objects
+    # worker_infos = {}
+    # # Maps worker ids to the list of shard ids it holds
+    # holders = {}
+    # live_ids = {}
+    # # Maps worker ids to Train calls
+    # train_calls = {}
+    # replies = {}
+    # updates = {}
+    # for worker in workers:
+    #     worker_infos[worker.worker_id] = worker
+    #     holders[worker.worker_id] = worker.shard_ids
+    #     live_ids.add(worker.worker_id)
+    # assignment, unavailable = choose_owners(holders, live_ids)
+    # print(f"Round 1: Assignment {assignment}")
+    # for worker_id, shards_assigned in assignment.items():
+    #     if len(shards_assigned) > 0:
+    #         request = federated_pb2.TrainRequest(round_num, weights, shards_assigned)
+    #         call = worker_infos[worker_id].stub.Train.future(request)
+    #     train_calls[worker_id] = call
+    # train_calls = dict(sorted(train_calls.items()))
+    # for worker_id, call in train_calls:
+    #     reply = call.result()
+    #     replies[worker_id] = reply
+    # for worker_id, reply in replies:
+    #     updates[worker_id] = (reply.weights, reply.num_samples)
+    # new_model = fl_model.federated_average(
+    #     updates,
+    # )
+    # accuracy, loss = fl_model.evaluate(new_model, test_set)
+    # print(
+    #     f"Round {round_num}: {len(updates)} updates, accuracy {accuracy}, loss {loss}"
+    # )
+    # return new_model
 
     # TODO Part 2, Task 1: Extend this function
     # Use a timeout of TRAIN_TIMEOUT_SEC for each Train request and handle
