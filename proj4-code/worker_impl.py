@@ -105,8 +105,10 @@ def register_with_coordinator(
     # Send a Register request to the coordinator. The coordinator may not have
     # started yet, so the request must wait for the coordinator to become ready
     # rather than failing immediately.
+    # Create a new channel and coordinator stub to communicate with the coordinator
     with grpc.insecure_channel(f"localhost:{coordinator_port}") as channel:
         stub = federated_pb2_grpc.CoordinatorStub(channel)
+        # Build a register request and send it
         register_request = federated_pb2.RegisterRequest(
             worker_id=worker_id, port=port, shard_ids=shard_ids
         )

@@ -51,12 +51,16 @@ class CoordinatorServicer(federated_pb2_grpc.CoordinatorServicer):
         # Create a channel and stub for sending requests to the new worker, and
         # add a WorkerInfo object to 'self.workers'. Remember that this method
         # may be called by several server threads at the same time.
+        # Create a channel and a worker stub
         channel = grpc.insecure_channel(f"localhost:{request.port}")
         stub = federated_pb2_grpc.WorkerStub(channel)
+        # Create a worker info object to store the worker's information
         worker_info = WorkerInfo(request.worker_id, request.shard_ids, channel, stub)
+        # Acquire the lock, add the worker info object to the dictionary of workers, and notify the variable
         with self.not_enough_workers:
             self.workers[request.worker_id] = worker_info
             self.not_enough_workers.notify()
+        # Return a register reply
         return federated_pb2.RegisterReply()
 
     # Block until at least 'num_workers' workers have registered
@@ -65,9 +69,12 @@ class CoordinatorServicer(federated_pb2_grpc.CoordinatorServicer):
         # TODO Part 1, Task 4: Complete this method
         # Do not use a loop that repeatedly checks the number of workers
         # without blocking (busy waiting)
+        # Acquire the lock
         with self.not_enough_workers:
+            # Wait if there are not enough workers yet
             while len(self.workers) < num_workers:
                 self.not_enough_workers.wait()
+            # Create a sorted list of worker info objects by key
             values = [self.workers[i] for i in sorted(self.workers)]
         return values
 
