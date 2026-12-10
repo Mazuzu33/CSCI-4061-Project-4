@@ -152,7 +152,27 @@ def ping_down_workers(round_num: int, workers: list[WorkerInfo]) -> None:
     # 2. Collect results in ascending order of worker ID. If a worker replies,
     #    mark it as live and print a message of the form:
     #      Round 4: Worker 2 is back up
-    pass
+    # Maps worker ids to WorkerInfo objects
+    worker_infos = {}
+    # Maps worker ids to ping calls
+    ping_calls = {}
+    # Fill in worker_infos
+    for worker in workers:
+        worker_infos[worker.worker_id] = worker
+    # Send a ping request to every worker that is not live
+    for worker in workers:
+        if worker.is_live == False:
+            request = federated_pb2.PingRequest(round=round_num)
+            call = worker.stub.Ping.future(request, timeout=PING_TIMEOUT_SEC)
+            ping_calls[worker.worker_id] = call
+    # For workers that responded, set them to live again and print out an appropriate message
+    for worker_id, ping_call in ping_calls.items():
+        try:
+            reply = ping_call.result()
+            worker_infos[worker_id].is_live = True
+            print(f"Round {round_num}: Worker {worker_id} is back up")
+        except grpc.RpcError:
+            pass
 
 
 # Run one round of federated learning
@@ -329,6 +349,7 @@ if __name__ == "__main__":
     test_set = fl_data.load_test_set()
     # Run rounds
     for i in range(num_rounds):
+        ping_down_workers(i + 1, worker_infos)
         model = run_round(i + 1, worker_infos, model, test_set)
 
     # TODO Part 2, Task 5: Call ping_down_workers() at the start of each round
