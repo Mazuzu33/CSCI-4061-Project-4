@@ -1,0 +1,24 @@
+Coordinator started, waiting for 4 workers
+Worker 1 registered with shards [0, 1, 2, 3]
+Worker 2 registered with shards [2, 3, 4, 5]
+Worker 3 registered with shards [4, 5, 6, 7]
+Worker 4 registered with shards [0, 1, 6, 7]
+Round 1: Assignment {1: [0, 3], 2: [2, 5], 3: [4, 6], 4: [1, 7]}
+Round 1: 4 updates, accuracy 0.7367, loss 1.140
+Round 2: Assignment {1: [0, 3], 2: [2, 5], 3: [4, 6], 4: [1, 7]}
+Round 2: 4 updates, accuracy 0.8033, loss 0.769
+Round 3: Assignment {1: [0, 3], 2: [2, 5], 3: [4, 6], 4: [1, 7]}
+Round 3: Worker 2 is down
+Round 3: 3 updates, accuracy 0.8300, loss 0.620
+Round 4: Assignment {1: [0, 2, 3], 3: [4, 5, 7], 4: [1, 6]}
+Round 4: 3 updates, accuracy 0.8533, loss 0.518
+Round 5: Assignment {1: [0, 2, 3], 3: [4, 5, 7], 4: [1, 6]}
+Round 5: 3 updates, accuracy 0.8600, loss 0.472
+Round 6: Worker 2 is back up
+Round 6: Assignment {1: [0, 3], 2: [2, 5], 3: [4, 6], 4: [1, 7]}
+Round 6: 4 updates, accuracy 0.8700, loss 0.444
+Round 7: Assignment {1: [0, 3], 2: [2, 5], 3: [4, 6], 4: [1, 7]}
+Round 7: 4 updates, accuracy 0.8733, loss 0.424
+Round 8: Assignment {1: [0, 3], 2: [2, 5], 3: [4, 6], 4: [1, 7]}
+Round 8: 4 updates, accuracy 0.8733, loss 0.408
+Coordinator shutting down

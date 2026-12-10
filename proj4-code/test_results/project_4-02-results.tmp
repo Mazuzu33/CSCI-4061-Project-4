@@ -1,75 +1,26 @@
-====================================================================================================================================================================
+==============================================================================================================================================================================================
 == Test 2: Part 1, Task 2: Worker Training
 == Starts one worker, then sends it Train requests. Checks the contents of each
 == reply, and that a request naming a shard the worker does not hold is rejected
 == with the status INVALID_ARGUMENT.
 Running test...
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 Step 1
---------------------------------------------------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 Action 1: Start Worker 1
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 Step 2
---------------------------------------------------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 Action 1: Run Test Driver
 -- Test program that sends requests to the worker (mode 'train')
 Expected output is in file 'test_results/raw/project_4-02-2-expected.tmp'
 Actual output is in file 'test_results/raw/project_4-02-2-actual.tmp'
-Test FAILED
-== Side-by-Side Comparison ==
-== Differing lines have a character like '|' '>' or '<' in the middle
-==== EXPECT ====                                                ==== ACTUAL ====
-Train reply: round 1, 100 samples, 650 weights                | Could not connect to a worker on port 2001
-Model after round 1: accuracy 0.2300, loss 3.045              <
-Train reply: round 2, 200 samples, 650 weights                <
-Model after round 2: accuracy 0.4633, loss 1.972              <
-Train request for shard 7 failed with status INVALID_ARGUMENT <
-Shutdown succeeded                                            <
-== Line Differences ==
-EXPECT 1) Train reply: round 1, 100 samples, 650 weights
-ACTUAL 1) Could not connect to a worker on port 2001
-EXPECT 2) Model after round 1: accuracy 0.2300, loss 3.045
-EXPECT 3) Train reply: round 2, 200 samples, 650 weights
-EXPECT 4) Model after round 2: accuracy 0.4633, loss 1.972
-EXPECT 5) Train request for shard 7 failed with status INVALID_ARGUMENT
-EXPECT 6) Shutdown succeeded
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Test PASSED
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 Step 3
---------------------------------------------------------------------------------------------------------------------------------------------------------------------
-Previously started test ignored due to previous error(s)
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+Action 1: Finish Worker 1
 -- Worker 1, holding shards 0,1
 Expected output is in file 'test_results/raw/project_4-02-1-expected.tmp'
 Actual output is in file 'test_results/raw/project_4-02-1-actual.tmp'
-Test FAILED
-== Side-by-Side Comparison ==
-== Differing lines have a character like '|' '>' or '<' in the middle
-==== EXPECT ====                                   ==== ACTUAL ====
-Worker 1 started                                 | Traceback (most recent call last):
-Round 1: Training on shards [1] (100 samples)    |   File "/workspaces/csci4061-fa26/CSCI-4061-Project-4/proj4-code/worker.py", line 74, in <module>
-Round 2: Training on shards [0, 1] (200 samples) |     worker_impl.run_worker(
-Worker 1 shutting down                           |   File "/workspaces/csci4061-fa26/CSCI-4061-Project-4/proj4-code/worker_impl.py", line 136, in run_worker
-                                                 >     server = grpc.server(
-                                                 >   File "/usr/local/lib/python3.10/dist-packages/grpc/__init__.py", line 2231, in server
-                                                 >     return _server.create_server(
-                                                 >   File "/usr/local/lib/python3.10/dist-packages/grpc/_server.py", line 1510, in create_server
-                                                 >     _validate_generic_rpc_handlers(generic_rpc_handlers)
-                                                 >   File "/usr/local/lib/python3.10/dist-packages/grpc/_server.py", line 1388, in _validate_generic_rpc_handlers
-                                                 >     raise AttributeError(error_msg)
-                                                 > AttributeError: "<faults.FaultInterceptor object at 0x75be9a884e80>" must conform togrpc.GenericRpcHandler type but does not have "service" method!
-== Line Differences ==
-EXPECT  1) Worker 1 started
-ACTUAL  1) Traceback (most recent call last):
-EXPECT  2) Round 1: Training on shards [1] (100 samples)
-ACTUAL  2)   File "/workspaces/csci4061-fa26/CSCI-4061-Project-4/proj4-code/worker.py", line 74, in <module>
-EXPECT  3) Round 2: Training on shards [0, 1] (200 samples)
-ACTUAL  3)     worker_impl.run_worker(
-EXPECT  4) Worker 1 shutting down
-ACTUAL  4)   File "/workspaces/csci4061-fa26/CSCI-4061-Project-4/proj4-code/worker_impl.py", line 136, in run_worker
-ACTUAL  5)     server = grpc.server(
-ACTUAL  6)   File "/usr/local/lib/python3.10/dist-packages/grpc/__init__.py", line 2231, in server
-ACTUAL  7)     return _server.create_server(
-ACTUAL  8)   File "/usr/local/lib/python3.10/dist-packages/grpc/_server.py", line 1510, in create_server
-ACTUAL  9)     _validate_generic_rpc_handlers(generic_rpc_handlers)
-ACTUAL 10)   File "/usr/local/lib/python3.10/dist-packages/grpc/_server.py", line 1388, in _validate_generic_rpc_handlers
-ACTUAL 11)     raise AttributeError(error_msg)
-ACTUAL 12) AttributeError: "<faults.FaultInterceptor object at 0x75be9a884e80>" must conform togrpc.GenericRpcHandler type but does not have "service" method!
+Test PASSED

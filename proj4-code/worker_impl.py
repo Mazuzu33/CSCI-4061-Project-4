@@ -24,7 +24,6 @@ class WorkerServicer(federated_pb2_grpc.WorkerServicer):
         # TODO Part 1, Task 1: Add any state needed to shut this worker down
         self.stop_event = stop_event
         # TODO Part 2, Task 4: Add any state needed to train one model at a time
-
         self.lock = threading.Lock()
 
     # Train the model on the requested data shards
@@ -49,7 +48,7 @@ class WorkerServicer(federated_pb2_grpc.WorkerServicer):
                     f"Train request for shard {id} failed with status INVALID_ARGUMENT",
                 )
 
-        with self.lock():
+        with self.lock:
             samples = fl_data.load_shards(request.shard_ids)
             print(
                 f"Round {request.round}: Training on shards {sorted(request.shard_ids)} ({len(samples)} samples)"

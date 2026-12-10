@@ -1,0 +1,7 @@
+Worker 2 started
+Round 1: Training on shards [1, 3, 5, 7] (400 samples)
+Round 2: Training on shards [1, 3, 5, 7] (400 samples)
+Round 3: Training on shards [1, 3, 5, 7] (400 samples)
+Round 4: Training on shards [1, 3, 5, 7] (400 samples)
+Round 5: Training on shards [1, 3, 5, 7] (400 samples)
+Worker 2 shutting down

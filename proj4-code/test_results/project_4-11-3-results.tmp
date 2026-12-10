@@ -1,0 +1,4 @@
+-- Worker 3, holding shards 4,5,6,7
+Expected output is in file 'test_results/raw/project_4-11-3-expected.tmp'
+Actual output is in file 'test_results/raw/project_4-11-3-actual.tmp'
+Test PASSED

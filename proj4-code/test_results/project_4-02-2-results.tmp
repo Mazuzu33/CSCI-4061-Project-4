@@ -1,21 +1,4 @@
 -- Test program that sends requests to the worker (mode 'train')
 Expected output is in file 'test_results/raw/project_4-02-2-expected.tmp'
 Actual output is in file 'test_results/raw/project_4-02-2-actual.tmp'
-Test FAILED
-== Side-by-Side Comparison ==
-== Differing lines have a character like '|' '>' or '<' in the middle
-==== EXPECT ====                                                ==== ACTUAL ====
-Train reply: round 1, 100 samples, 650 weights                | Could not connect to a worker on port 2001
-Model after round 1: accuracy 0.2300, loss 3.045              <
-Train reply: round 2, 200 samples, 650 weights                <
-Model after round 2: accuracy 0.4633, loss 1.972              <
-Train request for shard 7 failed with status INVALID_ARGUMENT <
-Shutdown succeeded                                            <
-== Line Differences ==
-EXPECT 1) Train reply: round 1, 100 samples, 650 weights
-ACTUAL 1) Could not connect to a worker on port 2001
-EXPECT 2) Model after round 1: accuracy 0.2300, loss 3.045
-EXPECT 3) Train reply: round 2, 200 samples, 650 weights
-EXPECT 4) Model after round 2: accuracy 0.4633, loss 1.972
-EXPECT 5) Train request for shard 7 failed with status INVALID_ARGUMENT
-EXPECT 6) Shutdown succeeded
+Test PASSED

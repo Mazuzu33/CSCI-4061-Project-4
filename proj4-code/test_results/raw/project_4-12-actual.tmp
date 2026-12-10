@@ -1,0 +1,25 @@
+One of four workers is down
+  Holders: {1: [0, 1, 2, 3], 2: [2, 3, 4, 5], 3: [4, 5, 6, 7], 4: [0, 1, 6, 7]}
+  Live workers: [1, 3, 4]
+  Assignment: {1: [0, 2, 3], 3: [4, 5, 7], 4: [1, 6]}
+  Unavailable shards: []
+Both holders of shards 2 and 3 are down
+  Holders: {1: [0, 1, 2, 3], 2: [2, 3, 4, 5], 3: [4, 5, 6, 7], 4: [0, 1, 6, 7]}
+  Live workers: [3, 4]
+  Assignment: {3: [4, 5, 6], 4: [0, 1, 7]}
+  Unavailable shards: [2, 3]
+Only one worker is live
+  Holders: {1: [0, 1, 2, 3], 2: [2, 3, 4, 5], 3: [4, 5, 6, 7], 4: [0, 1, 6, 7]}
+  Live workers: [2]
+  Assignment: {2: [2, 3, 4, 5]}
+  Unavailable shards: [0, 1, 6, 7]
+A live worker holds no shards that it needs to train on
+  Holders: {1: [0, 1], 2: [0, 1, 2, 3], 3: [2, 3], 4: [4]}
+  Live workers: [1, 2, 3]
+  Assignment: {1: [0], 2: [1, 3], 3: [2]}
+  Unavailable shards: [4]
+No workers are live
+  Holders: {1: [0, 1], 2: [1, 2]}
+  Live workers: []
+  Assignment: {}
+  Unavailable shards: [0, 1, 2]

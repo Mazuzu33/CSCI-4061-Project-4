@@ -1,0 +1,8 @@
+==============================================================================================================================================================================================
+== Test 12: Part 2, Task 3: Shard Assignment with Failed Workers
+== Calls choose_owners() directly on several sets of workers, some of which are
+== not live. No workers or coordinator are started.
+Running test...
+Expected output is in file 'test_results/raw/project_4-12-expected.tmp'
+Actual output is in file 'test_results/raw/project_4-12-actual.tmp'
+Test PASSED

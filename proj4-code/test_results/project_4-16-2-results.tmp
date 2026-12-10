@@ -1,0 +1,4 @@
+-- Worker 2, holding shards 2,3,4,5, with fault injection flags '--down 3-6'
+Expected output is in file 'test_results/raw/project_4-16-2-expected.tmp'
+Actual output is in file 'test_results/raw/project_4-16-2-actual.tmp'
+Test PASSED

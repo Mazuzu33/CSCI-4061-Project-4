@@ -1,0 +1,4 @@
+-- Coordinator expecting 2 workers and running 1 rounds
+Expected output is in file 'test_results/raw/project_4-06-3-expected.tmp'
+Actual output is in file 'test_results/raw/project_4-06-3-actual.tmp'
+Test PASSED
