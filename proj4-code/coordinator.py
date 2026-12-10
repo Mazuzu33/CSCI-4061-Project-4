@@ -203,13 +203,25 @@ def run_round(
             request = federated_pb2.TrainRequest(
                 round=round_num, weights=weights, shard_ids=shards_assigned
             )
-            call = worker_infos[worker_id].stub.Train.future(request)
+            call = worker_infos[worker_id].stub.Train.future(
+                request, timeout=TRAIN_TIMEOUT_SEC
+            )
         train_calls[worker_id] = call
     # Get the reply to every call in ascending order of worker id
     train_calls = dict(sorted(train_calls.items()))
     for worker_id, call in train_calls.items():
-        reply = call.result()
-        replies[worker_id] = reply
+        # Store the reply in replies
+        try:
+            reply = call.result()
+            replies[worker_id] = reply
+        # Check if an exception happens
+        except grpc.RpcError as e:
+            error_code = e.code()
+            if error_code == grpc.StatusCode.DEADLINE_EXCEEDED:
+                print(f"Round {round_num}: Worker {worker_id} timed out")
+            else:
+                worker_infos[worker_id].is_live = False
+                print(f"Round {round_num}: Worker {worker_id} is down")
     # Store every update
     for worker_id, reply in replies.items():
         updates[worker_id] = (reply.weights, reply.num_samples)
@@ -252,8 +264,14 @@ def shutdown_workers(workers: list[WorkerInfo]) -> None:
     # TODO Part 1, Task 4: Complete this function
     # Send a Shutdown request to each worker, then close its channel
     for worker_info in workers:
-        worker_info.stub.Shutdown(federated_pb2.ShutdownRequest())
-        worker_info.channel.close()
+        try:
+            worker_info.stub.Shutdown(
+                federated_pb2.ShutdownRequest(), timeout=SHUTDOWN_TIMEOUT_SEC
+            )
+            worker_info.channel.close()
+        # Ignore any errors
+        except grpc.RpcError:
+            pass
     # TODO Part 2, Task 1: Extend this function
     # Send a Shutdown request to every worker, even those that are not live,
     # using a timeout of SHUTDOWN_TIMEOUT_SEC. Ignore any errors.
