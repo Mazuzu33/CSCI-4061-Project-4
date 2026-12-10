@@ -25,6 +25,8 @@ class WorkerServicer(federated_pb2_grpc.WorkerServicer):
         self.stop_event = stop_event
         # TODO Part 2, Task 4: Add any state needed to train one model at a time
 
+        self.lock = threading.Lock()
+
     # Train the model on the requested data shards
     def Train(
         self, request: federated_pb2.TrainRequest, context: grpc.ServicerContext
@@ -47,12 +49,17 @@ class WorkerServicer(federated_pb2_grpc.WorkerServicer):
                     f"Train request for shard {id} failed with status INVALID_ARGUMENT",
                 )
 
-        samples = fl_data.load_shards(request.shard_ids)
-        print(
-            f"Round {request.round}: Training on shards {sorted(request.shard_ids)} ({len(samples)} samples)"
-        )
+        with self.lock():
+            samples = fl_data.load_shards(request.shard_ids)
+            print(
+                f"Round {request.round}: Training on shards {sorted(request.shard_ids)} ({len(samples)} samples)"
+            )
 
-        trained_samples = fl_model.train(list(request.weights), samples)
+            trained_samples = fl_model.train(list(request.weights), samples)
+
+            if not context.is_active():
+                print(f"Round {request.round}: Deadline passed, discarding update")
+                return federated_pb2.TrainReply()
 
         # TODO Part 2, Task 4: Extend this method
         # 1. Ensure only one thread at a time performs steps 2 through 4 above
