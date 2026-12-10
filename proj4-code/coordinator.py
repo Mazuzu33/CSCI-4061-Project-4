@@ -178,6 +178,8 @@ def run_round(
     #    of the form:
     #      Round 1: 4 updates, accuracy 0.7367, loss 1.140
     # 6. Return the new model
+    # Calculates the quorum
+    quorum = math.ceil(len(workers) / 2)
     # Maps worker ids to WorkerInfo objects
     worker_infos = {}
     # Maps worker ids to the list of shard ids it holds
@@ -209,11 +211,13 @@ def run_round(
         train_calls[worker_id] = call
     # Get the reply to every call in ascending order of worker id
     train_calls = dict(sorted(train_calls.items()))
+    num_replies = 0
     for worker_id, call in train_calls.items():
         # Store the reply in replies
         try:
             reply = call.result()
             replies[worker_id] = reply
+            num_replies += 1
         # Check if an exception happens
         except grpc.RpcError as e:
             error_code = e.code()
@@ -222,6 +226,12 @@ def run_round(
             else:
                 worker_infos[worker_id].is_live = False
                 print(f"Round {round_num}: Worker {worker_id} is down")
+    # Check if we got the minimum number of replies
+    if num_replies < quorum:
+        print(
+            f"Round {round_num}: Skipped, received {num_replies} of the {quorum} updates required"
+        )
+        return weights
     # Store every update
     for worker_id, reply in replies.items():
         updates[worker_id] = (reply.weights, reply.num_samples)
