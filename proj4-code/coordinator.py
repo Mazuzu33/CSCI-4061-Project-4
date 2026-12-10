@@ -121,7 +121,7 @@ def choose_owners(
     for shard in all_shards:
         min_shards_assigned = -1
         worker_assignment = -1
-        # Checking worker ids in ascending order
+        # Checking live worker ids in ascending order
         for id in sorted_live_ids:
             # If the shard is contained by the worker and the it has lower shards assigned, then set the shard to be assigned to it
             if shard in holders[id] and (
@@ -196,10 +196,13 @@ def run_round(
     for worker in workers:
         worker_infos[worker.worker_id] = worker
         holders[worker.worker_id] = worker.shard_ids
-        live_ids.add(worker.worker_id)
+        if worker.is_live:
+            live_ids.add(worker.worker_id)
     assignment, unavailable = choose_owners(holders, live_ids)
     # Send a train request to every worker that has at least one shard assigned and store that call
     print(f"Round {round_num}: Assignment {assignment}")
+    if len(unavailable) > 0:
+        print(f"Round {round_num}: Shards {unavailable} are unavailable")
     for worker_id, shards_assigned in assignment.items():
         if len(shards_assigned) > 0:
             request = federated_pb2.TrainRequest(
